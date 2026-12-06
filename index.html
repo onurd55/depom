@@ -7,9 +7,10 @@
 <title>Donatı Hesap</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Donatı">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f7f9">
+<meta name="theme-color" content="#ea580c">
 
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#111827;--mu:#6b7280;--ac:#111827;--ok:#15803d;--no:#b91c1c;--bd:#e5e7eb;--okbg:#ecf7f0;--nobg:#fdeeee;
@@ -18,14 +19,27 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#0d1117;--card:#151a22;--tx:#eef1f5;--mu:#8b94a3;--ac:#eef1f5;--ok:#4ade80;--no:#f87171;--bd:#242c38;--okbg:#10281a;--nobg:#2b1416}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 *{box-sizing:border-box}
-body{margin:0 auto;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;max-width:560px;padding:14px 16px 28px;-webkit-font-smoothing:antialiased}
-.hd{display:flex;align-items:baseline;gap:8px;margin:2px 2px 12px}
-.hd h1{margin:0;font-size:18px;font-weight:650;letter-spacing:-.3px}
-.hd span{font-size:18px;font-weight:300;color:var(--mu)}
-.tabs{display:flex;gap:5px;margin-bottom:10px}
-.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:10px;font-size:11px;font-weight:500;font-family:inherit}
-.tabs button.on{background:#ea580c;border-color:#ea580c;color:#fff}
-.tabs svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;max-width:560px;padding:14px 16px calc(92px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+/* Başlık: turuncu şerit */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:9px 14px;background:#ea580c;color:#fff;border-radius:14px}
+.hd h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.3px;line-height:1.1}
+.hd p{margin:1px 0 0;font-size:12.5px;line-height:1.25;opacity:.9}
+.hd .logo{flex:none;width:38px;height:38px;display:block}
+/* Alt menü (telefon uygulaması gibi, ekranın altında sabit) */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:560px;margin:0 auto;display:flex;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:52px;padding:6px 2px 4px;border:0;background:none;color:var(--mu);border-radius:12px;font-size:10.5px;font-weight:500;font-family:inherit;line-height:1.15;text-align:center;cursor:pointer}
+.tabs button.on{color:#ea580c;background:rgba(234,88,12,.1);font-weight:650}
+.tabs svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* Büyük sonuç: ana değer büyük, açıklama küçük */
+.bn{display:block;font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.bl{display:block;font-size:12.5px;font-weight:500;opacity:.8}
+.bn .bi{font-size:15px;font-weight:500;letter-spacing:0;opacity:.85;margin-left:4px}
+.bl+.bn{margin-top:2px}.bn+.bl{margin-top:3px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Adet kutuları için − / + */
+.step{display:flex;gap:5px}.step input{text-align:center;min-width:0;padding-left:4px;padding-right:4px}
+.step button{flex:none;width:38px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:20px;font-family:inherit;cursor:pointer}
+.step button:focus-visible,.tabs button:focus-visible{outline:2px solid #ea580c;outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:2px 14px 12px;margin-bottom:10px}
 label{display:block;font-size:12px;font-weight:500;color:var(--mu);margin:9px 0 4px}
 input,select{width:100%;padding:9px 10px;font-size:16px;font-family:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);outline:none}
@@ -38,25 +52,23 @@ input:focus,select:focus{border-color:var(--tx)}
 .sm{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.5}
 .res+.sm{margin-top:10px}
 .hide{display:none}
-.th,.r3{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;align-items:center}
-.th{font-size:11.5px;color:var(--mu);margin-top:10px}
-.r3{margin-top:7px}.r3 b{font-size:12.5px;font-weight:500;color:var(--mu)}
-.sep{height:1px;background:var(--bd);margin:12px 0 5px}
-input[readonly]{color:var(--mu)}
 .sc{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 th{font-size:12px;color:var(--mu);font-weight:500}
 td,th{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
+.sv{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.sv>div{flex:1 1 230px;text-align:center}.sv svg{width:100%;max-width:300px;max-height:320px}
 </style>
 </head>
 <body>
-<div class="hd"><h1>Donatı Hesap</h1><span>Φ</span></div>
+<header class="hd"><div><h1>Donatı Hesap</h1><p>Şantiye için hızlı donatı hesabı</p></div><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1f2937"/><g fill="none" stroke-width="9" stroke-linejoin="round"><path id="lo" d="M42.1 77 A21 27 0 0 1 57.2 26.6" stroke="#fff" stroke-linecap="round"/><path id="ld" d="M55.8 26.6 A21 27 0 1 1 41.1 76.3" stroke="#ef4444" stroke-linecap="round"/><path id="ls" d="M37 93 L61 9" stroke="#ef4444"/></g><g fill="none" stroke-width="9" stroke-dasharray="1.6 4" stroke="rgba(0,0,0,.24)"><use href="#lo"/><use href="#ld"/><use href="#ls"/></g></svg></header>
 <div class="tabs">
 <button id="t1" class="on"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Eşdeğer</button>
+<button id="t5"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="1"/><path d="M7 6h10M7 9h10M7 15h10M7 18h10"/></svg>Kolon Etriye</button>
 <button id="t2"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><circle cx="9" cy="16" r="1.3"/><circle cx="15" cy="16" r="1.3"/></svg>Kiriş</button>
-<button id="t3"><svg viewBox="0 0 24 24"><path d="M6 20h12l-1.5-11h-9z"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0"/></svg>Ağırlık</button>
 <button id="t4"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1.5"/><path d="M7 9v3M11 9v2M15 9v3M19 9v2"/></svg>Bindirme</button>
+<button id="t6"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/><circle cx="8.5" cy="15.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/></svg>Kolon Pursantaj</button>
+<button id="t3"><svg viewBox="0 0 24 24"><path d="M6 20h12l-1.5-11h-9z"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0"/></svg>Ağırlık</button>
 </div>
 
 <div id="p1">
@@ -71,24 +83,43 @@ tr:last-child td{border-bottom:0}
 </div>
 </div>
 
+<div id="p5" class="hide">
+<div class="card">
+<div class="row"><div><label>Mevcut etriye çapı</label><select id="kd" class="dia"></select></div>
+<div><label>Mevcut aralık (cm)</label><input id="ks" type="number" inputmode="decimal" value="10"></div></div>
+<label>İstenen etriye çapı (aralığı hesaplanır)</label><select id="kn" class="dia"></select>
+<div class="res" id="r5"></div><div class="sm" id="s5"></div></div>
+</div>
+
+<div id="p6" class="hide">
+<div class="card">
+<div class="row"><div><label>En (cm)</label><input id="pb" type="number" inputmode="decimal" value="30"></div>
+<div><label>Boy (cm)</label><input id="ph" type="number" inputmode="decimal" value="50"></div></div>
+<div class="row"><div><label>Boyuna donatı çapı</label><select id="pd" class="dia"></select></div>
+<div><label>Etriye çapı</label><select id="pe" class="dia"></select></div></div>
+<div class="res" id="r7"></div><div id="sv" class="sv"></div><div class="sm" id="s7"></div>
+</div>
+<div class="sm">Pursantaj sınırları (TBDY 2018): %1 ≤ ρ ≤ %4. Yerleşim: donatılar çevreye dizilir, köşe donatıları iki kenarda ortak sayılır; boyuna donatılar arası net aralık 1,5Φ ve 4 cm'den büyük olanıdır.</div>
+<div class="sm">Paspayı 2,5 cm baz alınmıştır.</div>
+</div>
+
 <div id="p2" class="hide">
 <div class="card">
 <div class="row"><div><label>Kiriş genişliği (cm)</label><input id="bw" type="number" inputmode="decimal" value="25"></div>
-<div><label>Her yandan pas payı (cm)</label><input id="cv" type="number" inputmode="decimal" step="0.5" value="2.5"></div></div>
+<div><label>Kiriş yüksekliği (cm)</label><input id="bh" type="number" inputmode="decimal" value="50"></div></div>
 <div class="row"><div><label>Etriye çapı</label><select id="et" class="dia"></select></div>
-<div><label>Min. net aralık (mm)</label><input id="sp" type="number" inputmode="decimal" value="25"></div></div>
-<div class="res" id="stw"></div>
-<div class="sm">Net aralık: girilen değer ile o sıradaki en büyük çaptan büyük olanı kullanılır.</div>
+<div><label>Min. net aralık (cm)</label><input id="sp" type="number" inputmode="decimal" min="0" step="0.5" value="2.5"></div></div>
+<div class="sm" id="stw"></div>
 </div>
 <div class="card" id="grp"></div>
-<div class="card"><div id="r2"></div></div>
-<div class="sm">Üst üste iki sıra varsa sıralar arası düşey net aralık da (min. 25 mm veya çap) kiriş yüksekliğinde hesaba katılmalıdır. Sonuç, statik projenin yerini tutmaz.</div>
+<div class="card"><div id="r2"></div><div id="bsv" class="sv"></div></div>
+<div class="sm">Paspayı 2,5 cm baz alınmıştır. Net aralık: girilen değer ile o sıradaki en büyük çaptan büyük olanı kullanılır. Üst üste iki sıra varsa sıralar arası düşey net aralık da (min. 2,5 cm veya çap) kiriş yüksekliğinde hesaba katılmalıdır.</div>
 </div>
 
 <div id="p3" class="hide">
 <div class="card">
 <div class="row"><div><label>Çap</label><select id="wd" class="dia"></select></div>
-<div><label>Adet</label><input id="wn" type="number" inputmode="numeric" value="1"></div>
+<div style="flex:1.7"><label>Adet</label><input id="wn" type="number" inputmode="numeric" value="1"></div>
 <div><label>Boy (m)</label><input id="wl" type="number" inputmode="decimal" value="12"></div></div>
 <div class="res" id="r3"></div><div class="sm" id="s3"></div>
 </div>
@@ -103,7 +134,7 @@ tr:last-child td{border-bottom:0}
 <div><label>Bindirme katsayısı α</label><select id="al"></select></div></div>
 <div class="res" id="r4"></div><div class="sm" id="s4"></div>
 </div>
-<div class="sm">TS 500 madde 9.1: lb = 0,12·(fyd/fctd)·Φ ≥ 20Φ. Bindirme boyu = α·lb. α, bindirme yüzdesine ve aralığa göre TS 500 çizelgesinden seçilmelidir; en güvenli taraf için varsayılan en büyük değerdir. Sonuçlar 5 cm'ye yukarı yuvarlanır. Deprem bölgesi detayları için TBDY ayrıca kontrol edilmelidir.</div>
+<div class="sm">Kenetlenme boyu (TS 500 madde 9.1): lb = 0,12·(fyd/fctd)·Φ ≥ 20Φ. Bindirme boyu (TS 500 madde 9.2.5): α·lb. α, aynı kesitte eklenen donatı oranına göre değişir; en güvenli taraf için varsayılan en büyük değerdir. Sonuçlar 5 cm'ye yukarı yuvarlanır. Deprem bölgesi detayları için TBDY ayrıca kontrol edilmelidir.</div>
 </div>
 
 <div class="sm" style="text-align:center;margin-top:16px">Sonuçlar bilgilendirme amaçlıdır. Statik proje ve ilgili yönetmelikler esastır; uygulama sorumluluk kabul etmez.</div>
@@ -113,17 +144,21 @@ var D=[8,10,12,14,16,18,20,22,24,26,28,30,32];
 var A=function(d){return Math.PI*d*d/4};
 var $=function(i){return document.getElementById(i)};
 var up=function(x){return Math.ceil(x-1e-9)};
+// Virgüllü sayı; virgülden sonrası tamamen 0 ise yazılmaz (12,0 → 12)
+var F=function(x,k){return x.toFixed(k).replace('.',',').replace(/,0+$/,'')};
 document.querySelectorAll('.dia').forEach(function(s){D.forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent='Φ'+d;s.appendChild(o)})});
-$('d1').value=14;$('d2').value=16;$('et').value=8;$('wd').value=12;$('ld').value=16;$('d1b').value=12;
-var G=document.createElement('div');var gh='';
-var dv=[12,12,12];var cn=[5,0,0];var rw=[1,1,1];
-for(var i=0;i<3;i++){gh+='<div class="row"><div><label>'+(i+1)+'. grup adet</label><input id="a'+i+'" type="number" inputmode="numeric" value="'+cn[i]+'"></div><div><label>Çap</label><select id="b'+i+'" class="dia"></select></div><div><label>Sıra</label><select id="q'+i+'"><option value="1">1</option><option value="2">2</option></select></div></div>'}
+$('d1').value=14;$('d2').value=16;$('et').value=8;$('wd').value=12;$('ld').value=16;$('d1b').value=12;$('kd').value=8;$('kn').value=10;Array.prototype.slice.call($('pd').options).forEach(function(o){if(+o.value<14)o.remove()});$('pd').value=16;Array.prototype.slice.call($('pe').options).forEach(function(o){if(+o.value>16)o.remove()});$('pe').value=8;
+// Kolon etriyesinde Φ8–Φ16
+['kd','kn'].forEach(function(id){Array.prototype.slice.call($(id).options).forEach(function(o){if(+o.value>16)o.remove()})});
+var gh='',dv=[12,12,12],cn=[5,0,0];
+for(var i=0;i<3;i++){gh+='<div class="row"><div style="flex:1.7"><label>'+(i+1)+'. grup adet</label><input id="a'+i+'" type="number" inputmode="numeric" value="'+cn[i]+'"></div><div><label>Çap</label><select id="b'+i+'" class="dia"></select></div><div><label>Sıra</label><select id="q'+i+'"><option value="1">1</option><option value="2">2</option></select></div></div>'}
 $('grp').innerHTML=gh;
-for(var i=0;i<3;i++){D.forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent='Φ'+d;$('b'+i).appendChild(o)});$('b'+i).value=dv[i]}
+// Kirişte Φ12 altı kullanılmıyor
+for(var i=0;i<3;i++){D.forEach(function(d){if(d<12)return;var o=document.createElement('option');o.value=d;o.textContent='Φ'+d;$('b'+i).appendChild(o)});$('b'+i).value=dv[i]}
 var CC={C20:20,C25:25,C30:30,C35:35,C40:40,C45:45,C50:50},CS={'B420C':420,'B500C':500};
 Object.keys(CC).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;$('cc').appendChild(o)});$('cc').value='C30';
 Object.keys(CS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;$('cs').appendChild(o)});
-[1,1.2,1.4,1.6,1.8,2].forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a.toString().replace('.',',');$('al').appendChild(o)});$('al').value=1;
+[1,1.2,1.4,1.6,1.8,2].forEach(function(a){var o=document.createElement('option');o.value=a;o.textContent=a.toString().replace('.',',');$('al').appendChild(o)});$('al').value=2;
 function c1(){
  var n1=+$('n1').value||0,a1=+$('d1').value,n1b=+$('n1b').value||0,a1b=+$('d1b').value;
  var b=+$('d2').value;
@@ -131,34 +166,90 @@ function c1(){
  if(!(req>0)){$('r1').textContent='';$('s1').textContent='';return}
  var k=up(req/A(b)),prov=k*A(b);
  $('r1').className='res ok';
- $('r1').textContent=k+' adet Φ'+b+' kullanılmalıdır';
- $('s1').textContent='Mevcut As = '+req.toFixed(1)+' mm², sağlanan As = '+prov.toFixed(1)+' mm², fazlalık %'+((prov/req-1)*100).toFixed(1)+'.';
+ $('r1').innerHTML='<span class="bn">'+k+'Φ'+b+'<span class="bi">kullanılmalıdır</span></span>';
+ $('s1').textContent='Mevcut As = '+F(req,1)+' mm², sağlanan As = '+F(prov,1)+' mm², fazlalık %'+F((prov/req-1)*100,1)+'.';
 }
 function c2(){
- var bw=(+$('bw').value)*10,cv=(+$('cv').value)*10,et=+$('et').value,sp=+$('sp').value;
+ var bw=(+$('bw').value)*10,cv=25,et=+$('et').value,sp=(+$('sp').value)*10;
  var st=bw-2*cv,inner=st-2*et;
- $('stw').textContent='Etriye dış genişliği: '+(st/10).toFixed(1)+' cm (iç net: '+(inner/10).toFixed(1)+' cm)';
+ $('stw').textContent='Etriye dış genişliği '+F(st/10,1)+' cm, iç net genişlik '+F(inner/10,1)+' cm.';
+ $('bsv').innerHTML='';
+ if(!(bw>0)){$('stw').textContent='';$('r2').innerHTML='<div class="res">Kiriş genişliğini girin</div>';return}
+ if(!(inner>0)){$('r2').innerHTML='<div class="res no"><span class="bn">UYGUN DEĞİLDİR</span></div><div class="sm">Kiriş çok dar: paspayı ve etriyeden sonra donatıya yer kalmıyor.</div>';return}
  var rows={1:[],2:[]};
  for(var i=0;i<3;i++){var n=+$('a'+i).value;if(n>0)rows[+$('q'+i).value].push([n,+$('b'+i).value])}
- var out='',all=true,any=false;
+ var out='',allOk=true,any=false;
  [1,2].forEach(function(r){
   var g=rows[r];if(!g.length)return;any=true;
   var N=0,sum=0,mx=0;g.forEach(function(x){N+=x[0];sum+=x[0]*x[1];mx=Math.max(mx,x[1])});
-  var gap=Math.max(sp,mx),need=sum+(N-1)*gap,ok=need<=inner+1e-9;if(!ok)all=false;
+  var gap=Math.max(sp,mx),need=sum+(N-1)*gap,ok=need<=inner+1e-9;if(!ok)allOk=false;
   var minW=(need+2*et+2*cv)/10;
-  out+='<div class="res"><span class="'+(ok?'ok':'no')+'">'+r+'. sıra: '+(ok?'UYGUNDUR':'UYGUN DEĞİLDİR')+'</span></div><div class="sm">'+N+' çubuk, aralık '+gap+' mm. Gereken net genişlik '+need.toFixed(0)+' mm, mevcut '+inner.toFixed(0)+' mm. Gereken min. kiriş genişliği '+minW.toFixed(1)+' cm'+(ok?'.':', eksik '+(need-inner).toFixed(0)+' mm.')+'</div>';
+  if(!ok)out+='<div class="sm"><b>'+r+'. sıra sığmıyor:</b> '+N+' çubuk ve '+F(gap/10,1)+' cm aralık için '+F(need/10,1)+' cm net genişlik gerekiyor, mevcut '+F(inner/10,1)+' cm ('+F((need-inner)/10,1)+' cm eksik). Kiriş genişliği en az '+F(minW,1)+' cm olmalı.</div>';
  });
  if(!any)out='<div class="sm">Donatı grubu girin.</div>';
- else if(rows[1].length&&rows[2].length)out='<div class="res '+(all?'ok':'no')+'">GENEL: '+(all?'UYGUNDUR':'UYGUN DEĞİLDİR')+'</div>'+out;
+ else out='<div class="res '+(allOk?'ok':'no')+'"><span class="bn">'+(allOk?'UYGUNDUR':'UYGUN DEĞİLDİR')+'</span></div>'+out;
  $('r2').innerHTML=out;
+ if(any&&bw>0&&inner>0)$('bsv').innerHTML='<div>'+drawB(bw,cv,et,sp,rows,(+$('bh').value)*10)+'</div>';
+}
+// Kiriş kesiti: alt donatı sıraları (büyük çaplar köşelere)
+function drawB(b,c,e,sp,rows,H){
+ var info=[],h1=0;
+ [1,2].forEach(function(r){
+  var L=[];rows[r].forEach(function(x){for(var k=0;k<x[0];k++)L.push(x[1])});
+  if(!L.length)return;
+  L.sort(function(a,z){return z-a});
+  var N=L.length,arr=new Array(N),l=0,rr=N-1;
+  L.forEach(function(d,i){if(i%2)arr[rr--]=d;else arr[l++]=d});
+  var mx=L[0],sum=L.reduce(function(a,z){return a+z},0),inner=b-2*c-2*e;
+  info.push({r:r,arr:arr,mx:mx,ok:sum+(N-1)*Math.max(sp,mx)<=inner+1e-9});
+ });
+ var need=c+e;info.forEach(function(g,i){need+=g.mx+(i?Math.max(25,g.mx):0)});
+ // Yükseklik ölçekli değil: çizimde en fazla genişliğin 1,4 katı (25 → 35), yazıda gerçek değer
+ var h=Math.max(Math.min(H||0,b*1.4),need+c+e+30),m=Math.max(b,h),pad=m*0.14,fs=m*0.045;
+ // her sıranın etiketi (ör. 1. sıra 5Φ12) sağa, okla
+ info.forEach(function(g){var cnt={};g.arr.forEach(function(d){cnt[d]=(cnt[d]||0)+1});
+  g.t=g.r+'. sıra '+Object.keys(cnt).sort(function(a,z){return z-a}).map(function(d){return cnt[d]+'Φ'+d}).join('+')});
+ var lf=fs*1.25,al=m*0.1,tw=Math.max.apply(null,info.map(function(g){return g.t.length}))*lf*0.58;
+ var s='<svg viewBox="'+(-pad)+' '+(-pad)+' '+(b+al+tw+pad*1.5)+' '+(h+pad*2)+'" xmlns="http://www.w3.org/2000/svg" style="max-width:360px">';
+ s+='<rect x="0" y="0" width="'+b+'" height="'+h+'" fill="var(--bd)" stroke="var(--mu)" stroke-width="'+(m*0.006)+'"/>';
+ var so=c+e/2;
+ s+='<rect x="'+so+'" y="'+so+'" width="'+(b-2*so)+'" height="'+(h-2*so)+'" rx="'+(e*1.5)+'" fill="none" stroke="#ea580c" stroke-width="'+e+'"/>';
+ var x0=c+e,x1=b-c-e,yb=h-c-e,prevTop=null,lbl=[];
+ info.forEach(function(g){
+  var N=g.arr.length,sum=g.arr.reduce(function(a,z){return a+z},0);
+  // 1. sıra etriyenin üst koluna dayalı, 2. sıra onun altında
+  var top=prevTop===null?c+e:prevTop+Math.max(25,g.mx);
+  prevTop=top+g.mx;
+  var gap=N>1?(x1-x0-sum)/(N-1):0,x=N>1?x0:(b-g.arr[0])/2;
+  var col=g.ok?'var(--tx)':'#dc2626';
+  var xe=0;
+  g.arr.forEach(function(d){s+='<circle cx="'+(x+d/2).toFixed(1)+'" cy="'+(top+d/2).toFixed(1)+'" r="'+(d*0.36)+'" fill="'+col+'"/>';xe=x+d*0.86;x+=d+gap});
+  var y=top+g.mx/2,xs=b+al,ah=fs*0.45,lw=m*0.005;
+  s+='<line x1="'+(xe+ah).toFixed(1)+'" y1="'+y+'" x2="'+xs+'" y2="'+y+'" stroke="'+col+'" stroke-width="'+lw+'"/>';
+  s+='<polygon points="'+(xe+1).toFixed(1)+','+y+' '+(xe+1+ah*1.6).toFixed(1)+','+(y-ah*0.7)+' '+(xe+1+ah*1.6).toFixed(1)+','+(y+ah*0.7)+'" fill="'+col+'"/>';
+  lbl.push('<text x="'+(xs+lf*0.25)+'" y="'+(y+lf*0.35)+'" font-size="'+lf+'" font-weight="600" fill="'+col+'" font-family="-apple-system,Segoe UI,Roboto,sans-serif">'+g.t+'</text>');
+ });
+ s+=lbl.join('');
+ var ts='font-size="'+fs+'" fill="var(--mu)" font-family="-apple-system,Segoe UI,Roboto,sans-serif" text-anchor="middle"';
+ s+='<line x1="0" y1="'+(-pad*0.45)+'" x2="'+b+'" y2="'+(-pad*0.45)+'" stroke="var(--mu)" stroke-width="'+(m*0.004)+'"/>';
+ s+='<text x="'+(b/2)+'" y="'+(-pad*0.6)+'" '+ts+'>'+F(b/10,1)+' cm</text>';
+ // sol ölçü: kiriş yüksekliği
+ s+='<line x1="'+(-pad*0.45)+'" y1="0" x2="'+(-pad*0.45)+'" y2="'+h+'" stroke="var(--mu)" stroke-width="'+(m*0.004)+'"/>';
+ s+='<text x="'+(-pad*0.6)+'" y="'+(h/2)+'" '+ts+' transform="rotate(-90 '+(-pad*0.6)+' '+(h/2)+')">'+F((H>0?H:h)/10,1)+' cm</text>';
+ // alt ölçü: etriye içi net genişlik
+ var yd=h+pad*0.45,tk=pad*0.15,sw=m*0.004;
+ s+='<line x1="'+x0+'" y1="'+yd+'" x2="'+x1+'" y2="'+yd+'" stroke="var(--mu)" stroke-width="'+sw+'"/>';
+ s+='<line x1="'+x0+'" y1="'+(yd-tk)+'" x2="'+x0+'" y2="'+(yd+tk)+'" stroke="var(--mu)" stroke-width="'+sw+'"/><line x1="'+x1+'" y1="'+(yd-tk)+'" x2="'+x1+'" y2="'+(yd+tk)+'" stroke="var(--mu)" stroke-width="'+sw+'"/>';
+ s+='<text x="'+(b/2)+'" y="'+(yd+fs*1.25)+'" '+ts+'>iç net '+F((x1-x0)/10,1)+' cm</text>';
+ return s+'</svg>';
 }
 function c3(){
  var d=+$('wd').value,n=+$('wn').value,l=+$('wl').value;
  var w=0.00617*d*d;
- $('r3').textContent=(n>0&&l>0)?(w*n*l).toFixed(1)+' kg':'';
- $('s3').textContent='Birim ağırlık '+w.toFixed(3)+' kg/m, toplam boy '+(n*l||0).toFixed(1)+' m, kesit alanı '+A(d).toFixed(1)+' mm²';
+ $('r3').innerHTML=(n>0&&l>0)?'<span class="bl">Toplam ağırlık</span><span class="bn">'+F(w*n*l,1)+' kg</span>':'';
+ $('s3').textContent='Birim ağırlık '+F(w,3)+' kg/m, toplam boy '+F((n>0&&l>0)?n*l:0,1)+' m, kesit alanı '+F(A(d),1)+' mm²';
  var h='<tr><th>Çap</th><th>Alan mm²</th><th>kg/m</th></tr>';
- D.forEach(function(x){h+='<tr><td>Φ'+x+'</td><td>'+A(x).toFixed(1)+'</td><td>'+(0.00617*x*x).toFixed(3)+'</td></tr>'});
+ D.forEach(function(x){h+='<tr><td>Φ'+x+'</td><td>'+F(A(x),1)+'</td><td>'+F(0.00617*x*x,3)+'</td></tr>'});
  $('tb').innerHTML=h;
 }
 function c4(){
@@ -166,17 +257,107 @@ function c4(){
  var fctd=0.35*Math.sqrt(fck)/1.5,fyd=fyk/1.15;
  var lb=Math.max(0.12*fyd/fctd*d,20*d),lb1=al*lb;
  var r5=function(mm){return Math.ceil(mm/50-1e-9)*5};
- $('r4').textContent='Bindirme: '+r5(lb1)+' cm  |  Kenetlenme: '+r5(lb)+' cm';
- $('s4').textContent='fyd='+fyd.toFixed(1)+' MPa, fctd='+fctd.toFixed(2)+' MPa, lb='+(lb/10).toFixed(1)+' cm, α·lb='+(lb1/10).toFixed(1)+' cm';
+ $('r4').innerHTML='<div class="duo"><div><span class="bl">Bindirme</span><span class="bn">'+r5(lb1)+' cm</span></div><div><span class="bl">Kenetlenme</span><span class="bn">'+r5(lb)+' cm</span></div></div>';
+ $('s4').textContent='fyd='+F(fyd,1)+' MPa, fctd='+F(fctd,2)+' MPa, lb='+F(lb/10,1)+' cm, α·lb='+F(lb1/10,1)+' cm';
 }
-function all(){c1();c2();c3();c4()}
+function c5(){
+ var d=+$('kd').value,s=+$('ks').value,dn=+$('kn').value;
+ if(!(s>0)){$('r5').textContent='';$('s5').textContent='';return}
+ var ex=s*A(dn)/A(d),s2=Math.floor(ex+1e-9);
+ if(s2<1){$('r5').className='res no';$('r5').textContent='Bu çapla uygun aralık bulunamadı';$('s5').textContent='';return}
+ var f=function(x){return F(x,1)};
+ var req=A(d)*100/s,prov=A(dn)*100/s2;
+ var eq='Mevcut: Φ'+d+'/'+f(s)+' → '+f(req)+' mm²/m. Eşdeğer aralık '+f(ex)+' cm, '+s2+' cm ile sağlanan '+f(prov)+' mm²/m.';
+ // TBDY 2018 7.3.4: sarılma bölgesinde en fazla 15 cm, orta bölgede en fazla 20 cm
+ if(s2<=15){
+  $('r5').className='res ok';
+  $('r5').innerHTML='<span class="bn">Φ'+dn+'/'+s2+'<span class="bi">kullanılmalıdır</span></span><span class="bl">(her '+s2+' cm\'de bir)</span>';
+ }else{
+  $('r5').className='res no';
+  $('r5').innerHTML='<span class="bn">Φ'+dn+'/'+s2+'</span><span class="bl" style="color:var(--tx)">TBDY\'ye göre etriye aralığı sarılma bölgesinde en fazla <b style="color:#dc2626">15 cm</b>, orta bölgede en fazla <b style="color:#dc2626">20 cm</b> olmalıdır.</span>';
+ }
+ $('s5').textContent=eq;
+}
+function draw(b,h,d,c,e,nb,nh,lbl){
+ if(nb<2||nh<2)return '';
+ var m=Math.max(b,h),pad=m*0.16,fs=m*0.055;
+ var s='<svg viewBox="'+(-pad)+' '+(-pad)+' '+(b+pad*1.4)+' '+(h+pad*2)+'" xmlns="http://www.w3.org/2000/svg">';
+ s+='<rect x="0" y="0" width="'+b+'" height="'+h+'" fill="var(--bd)" stroke="var(--mu)" stroke-width="'+(m*0.006)+'"/>';
+ var so=c+e/2;
+ s+='<rect x="'+so+'" y="'+so+'" width="'+(b-2*so)+'" height="'+(h-2*so)+'" rx="'+(e*1.5)+'" fill="none" stroke="#ea580c" stroke-width="'+e+'"/>';
+ var o=c+e+d/2,x0=o,x1=b-o,y0=o,y1=h-o,r=d/2,pts=[];
+ for(var i=0;i<nb;i++){var x=x0+(x1-x0)*i/(nb-1);pts.push([x,y0],[x,y1])}
+ for(var j=1;j<nh-1;j++){var y=y0+(y1-y0)*j/(nh-1);pts.push([x0,y],[x1,y])}
+ pts.forEach(function(p){s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r+'" fill="var(--tx)"/>'});
+ var ts='font-size="'+fs+'" fill="var(--mu)" font-family="-apple-system,Segoe UI,Roboto,sans-serif" text-anchor="middle"';
+ s+='<line x1="0" y1="'+(-pad*0.45)+'" x2="'+b+'" y2="'+(-pad*0.45)+'" stroke="var(--mu)" stroke-width="'+(m*0.004)+'"/>';
+ s+='<text x="'+(b/2)+'" y="'+(-pad*0.6)+'" '+ts+'>'+(b/10)+' cm · '+nb+' adet</text>';
+ s+='<line x1="'+(-pad*0.45)+'" y1="0" x2="'+(-pad*0.45)+'" y2="'+h+'" stroke="var(--mu)" stroke-width="'+(m*0.004)+'"/>';
+ s+='<text x="'+(-pad*0.6)+'" y="'+(h/2)+'" '+ts+' transform="rotate(-90 '+(-pad*0.6)+' '+(h/2)+')">'+(h/10)+' cm · '+nh+' adet</text>';
+ s+='<text x="'+(b/2)+'" y="'+(h+pad*0.75)+'" '+ts+'>'+pts.length+'Φ'+d+' ('+lbl+' yerleşim)</text>'; return s+'</svg>';
+}
+function c6(){
+ var b=+$('pb').value*10,h=+$('ph').value*10,d=+$('pd').value,c=25,e=+$('pe').value;
+ if(!(b>0&&h>0)){$('r7').className='res';$('r7').textContent='Kolon en ve boyunu girin';$('sv').innerHTML='';$('s7').textContent='';return}
+ var f=F;
+ var Ac=b*h,a=A(d);
+ var gap=Math.max(1.5*d,40);
+ var fit=function(L){var w=L-2*c-2*e;return w>=d?Math.floor((w+gap)/(d+gap)+1e-9):0};
+ var nb=fit(b),nh=fit(h);
+ var nGeo=(nb>=2&&nh>=2)?2*nb+2*nh-4:0;
+ var nMin=Math.max(4,up(0.01*Ac/a)),nMax4=Math.floor(0.04*Ac/a+1e-9);
+ var nMax=Math.min(nGeo,nMax4);
+ var rho=function(k){return '%'+f(k*a/Ac*100,2)};
+ // TBDY 2018 7.3.1.1: dikdörtgen kolonun kısa kenarı en az 30 cm
+ var kisa=Math.min(b,h)<300?'Kolonun kısa kenarı en az 30 cm olmalıdır (TBDY 7.3.1.1).':'';
+ if(nMax<nMin||nGeo<4){
+  $('r7').className='res no';
+  $('r7').innerHTML='Φ'+d+' ile bu kesitte %1–%4 arası yerleşim yapılamıyor'+(kisa?'<br>'+kisa:'');
+ }else if(kisa){
+  $('r7').className='res no';$('r7').textContent=kisa;
+ }else{
+  $('r7').className='res hide';$('r7').textContent='';
+ }
+ // Yerleşim: köşelerdeki 4 donatıdan başla, aralığı en büyük olan kenar çiftine 2'şer ekle
+ // up=true: hedefe ulaşana kadar (minimum); up=false: hedefi aşmadan (maksimum)
+ var lay=function(t,upTo){var x=2,y=2;
+  while(upTo?(2*x+2*y-4<t):(2*x+2*y-4+2<=t)){
+   var gb=x<nb?b/(x-1):-1,gh=y<nh?h/(y-1):-1;
+   if(gb<0&&gh<0)break;
+   if(gb>=gh)x++;else y++;
+  }return [x,y]};
+ var mn=lay(nMin,true),mx=lay(nMax,false),mb=mn[0],mh=mn[1];
+ var nDraw=2*mb+2*mh-4,nDrawX=2*mx[0]+2*mx[1]-4;
+ if(nMax>=nMin&&nGeo>=4){
+  var hd=function(cls,t1,t2){return '<div class="res '+cls+'" style="margin:0 auto 4px;max-width:300px;padding:5px 8px;font-size:12.5px;line-height:1.35;border-radius:8px"><span class="'+cls+'">'+t1+'</span><br><span class="'+cls+'" style="font-weight:400;font-size:11.5px;opacity:.85">'+t2+'</span></div>'};
+  $('sv').innerHTML='<div>'+hd('ok','Φ'+d+' için en az '+nMin+' adet','ρ: '+nMin+'Φ'+d+' → '+rho(nMin))+draw(b,h,d,c,e,mb,mh,'minimum')+'</div>'
+   +'<div>'+hd('no','Φ'+d+' için en fazla '+nMax+' adet','ρ: '+nMax+'Φ'+d+' → '+rho(nMax))+draw(b,h,d,c,e,mx[0],mx[1],'maksimum')+'</div>';
+ }else $('sv').innerHTML='';
+ var kn=(b===h)?'Her '+(b/10)+' cm\'lik kenara en fazla '+nb+' adet Φ'+d+' sığar.':(b/10)+' cm\'lik kenara en fazla '+nb+' adet Φ'+d+' sığar.<br>'+(h/10)+' cm\'lik kenara en fazla '+nh+' adet Φ'+d+' sığar.';
+ $('s7').innerHTML='<b style="color:var(--tx);font-weight:600">'+kn+'</b>'+(nMax>=nMin&&nDraw!==nMin?'<br>Minimum şekilde simetrik yerleşim için '+nDraw+' adet gösterilmiştir.':'')+(nMax>=nMin&&nDrawX!==nMax?'<br>Maksimum şekilde simetrik yerleşim için '+nDrawX+' adet gösterilmiştir.':'');
+}
+function all(){c1();c2();c3();c4();c5();c6()}
+// Adet kutularına − / + düğmeleri
+['n1','n1b','wn','a0','a1','a2'].forEach(function(id){
+ var inp=$(id),w=document.createElement('div');w.className='step';
+ inp.parentNode.insertBefore(w,inp);
+ var mk=function(t,dl,lbl){var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',lbl);
+  b.onclick=function(){inp.value=Math.max(0,Math.round(+inp.value||0)+dl);inp.dispatchEvent(new Event('input'))};return b};
+ w.appendChild(mk('−',-1,'Azalt'));w.appendChild(inp);w.appendChild(mk('+',1,'Artır'));
+});
+// Sayı kutularında negatif değer girilmesin
+document.querySelectorAll('input[type=number]').forEach(function(e){e.min=0;e.addEventListener('input',function(){if(e.value!==''&&+e.value<0)e.value=0})});
 document.querySelectorAll('input,select').forEach(function(e){e.addEventListener('input',all)});
-function tab(a){for(var i=1;i<=4;i++){$('p'+i).classList.toggle('hide',i!==a);$('t'+i).classList.toggle('on',i===a)}}
-for(var i=1;i<=4;i++)(function(k){$('t'+k).onclick=function(){tab(k)}})(i);
+function tab(a){for(var i=1;i<=6;i++){$('p'+i).classList.toggle('hide',i!==a);$('t'+i).classList.toggle('on',i===a)}window.scrollTo(0,0)}
+for(var i=1;i<=6;i++)(function(k){$('t'+k).onclick=function(){tab(k)}})(i);
 all();
 </script>
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
+if('serviceWorker' in navigator){
+  var had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__rl){window.__rl=1;location.reload()}});
+  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').then(function(r){r.update()}).catch(function(){})});
+}
 </script>
 </body>
 </html>
