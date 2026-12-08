@@ -99,15 +99,19 @@ function dhHmac(k,m){var ip=[],op=[];for(var i=0;i<64;i++){var x=k[i]||0;ip.push
 var DHA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 var DHK=(function(s){var r=[];for(var i=0;i<s.length;i+=2)r.push(parseInt(s.substr(i,2),16));return r})('eb4bc39a8291a7f3586bfdd4e30eff23add1435977261344');
 function dhCode(dev){var h=dhHmac(DHK,('DH1|'+dev).split('').map(function(c){return c.charCodeAt(0)})),s='',a=0,n=0,i=0;
- while(s.length<10){a=(a<<8)|h[i++];n+=8;while(n>=5&&s.length<10){n-=5;s+=DHA[(a>>>n)&31]}a&=(1<<n)-1}return s}
+ while(s.length<8){a=(a<<8)|h[i++];n+=8;while(n>=5&&s.length<8){n-=5;s+=DHA[(a>>>n)&31]}a&=(1<<n)-1}return s}
 function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
+// Gizli yönetici girişi: logoya (üst şerit veya kilit ekranı) 2,5 sn içinde 5 kez dokununca şifre üretici açılır
+(function(){var n=0,t=0;document.addEventListener('click',function(e){
+ var g=e.target;if(!g||!g.matches||!g.matches('.hd .logo,#lk .lg'))return;
+ var now=Date.now();n=(now-t<2500)?n+1:1;t=now;if(n>=5){n=0;location.href='uretici/'}})})();
 (function(){
  var ls;try{ls=window.localStorage;ls.setItem('dh_t','1')}catch(e){ls=null}
  var dev=ls&&ls.getItem('dh_dev');
  if(!dev||!/^[2-9A-HJ-NP-Z]{8}$/.test(dev)){var u=new Uint8Array(8);(window.crypto||window.msCrypto).getRandomValues(u);dev='';for(var i=0;i<8;i++)dev+=DHA[u[i]&31];if(ls)ls.setItem('dh_dev',dev)}
  if(ls&&dhClean(ls.getItem('dh_lic'))===dhCode(dev))return;
  document.documentElement.classList.add('lk');
- var dv=dev.slice(0,4)+'-'+dev.slice(4);
+ var dv=dev;
  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
  var d=document.createElement('div');d.id='lk';
  d.innerHTML='<img class="lg" src="icon-192.png" alt=""><h2>DonatıHesabım</h2>'
@@ -116,7 +120,7 @@ function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
   +'<div class="bx"><label>1. Cihaz kodunuzu satıcıya gönderin</label><div class="dc">'+dv+'</div>'
   +'<button class="bt g" id="lkw">WhatsApp ile gönder</button><button class="bt s" id="lkc">Kopyala</button></div>'
   +'<div class="bx"><label for="lki">2. Size verilen aktivasyon şifresini girin</label>'
-  +'<input id="lki" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="14">'
+  +'<input id="lki" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX" maxlength="10">'
   +'<button class="bt" id="lkb">Etkinleştir</button><div class="sm no" id="lke" style="display:none;text-align:center">Şifre hatalı. Bu cihaza verilen şifreyi girin.</div></div>';
  document.body.insertBefore(d,document.body.firstChild);
  document.getElementById('lkw').onclick=function(){location.href='https://wa.me/?text='+encodeURIComponent('DonatıHesabım cihaz kodum: '+dv)};
