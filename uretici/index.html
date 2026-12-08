@@ -50,11 +50,11 @@ tr:last-child td{border-bottom:0}
 <div class="bx"><label for="lin">Yönetici şifresi</label>
 <input id="lin" type="password" placeholder="Şifreni gir" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="text-transform:none;letter-spacing:1px">
 <button class="bt o" id="lbt">Giriş</button><div class="err" id="lerr"></div>
-<div class="sm" style="text-align:center">Bu cihazda bir kez girmen yeterli.</div></div>
+</div>
 </div>
 
 <div id="app" class="hide">
-<div class="seg"><button id="m1" class="on">Müşteri uygulaması</button><button id="m2">Üretici uygulaması</button></div>
+<div class="seg hide"><button id="m1" class="on">Müşteri uygulaması</button><button id="m2">Üretici uygulaması</button></div>
 <div class="bx">
 <label for="dev" id="dlab">Müşterinin cihaz kodu</label>
 <input id="dev" placeholder="XXXXXXXX" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -106,13 +106,13 @@ function copy(t,b){var o=b.textContent;function ok(){b.textContent='Kopyalandı 
 var dev=get('dhg_dev');
 if(!dev||!/^[2-9A-HJ-NP-Z]{8}$/.test(dev)){var u=new Uint8Array(8);crypto.getRandomValues(u);dev='';for(var i=0;i<8;i++)dev+=DHA[u[i]&31];set('dhg_dev',dev)}
 function open_(){$('lock').classList.add('hide');$('app').classList.remove('hide')}
-if(!LOCK||dhClean(get('dhg_lic'))===dhCode(dev,'DHG'))open_();
+if(!LOCK)open_(); // her açılışta yönetici şifresi sorulur
 else{$('lock').classList.remove('hide');
  // Yönetici şifresinin kendisi değil, geri çözülemeyen özeti saklanır
  var PWH='ba9f545e9c4d480564f99d6ea81f8556e77b06813f69201468fc0dcce5328337';
  function pwHash(p){return dhSha(unescape(encodeURIComponent('DHG-PW|'+p)).split('').map(function(c){return c.charCodeAt(0)})).map(function(x){return (x<16?'0':'')+x.toString(16)}).join('')}
  $('lbt').onclick=function(){var p=$('lin').value.trim().toLocaleLowerCase('tr-TR');
-  if(pwHash(p)===PWH||pwHash(p.toLowerCase())===PWH){var v=dhCode(dev,'DHG');set('dhg_lic',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();open_()}
+  if(pwHash(p)===PWH||pwHash(p.toLowerCase())===PWH){$('lin').value='';open_();setTimeout(function(){$('dev').focus()},50)}
   else $('lerr').textContent='Şifre hatalı.'};
  $('lin').onkeydown=function(e){if(e.key==='Enter')$('lbt').click()};
 }
