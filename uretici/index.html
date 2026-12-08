@@ -66,8 +66,6 @@ tr:last-child td{border-bottom:0}
 </div>
 <div class="bx"><label>Ürettiğin son şifreler</label><table id="ls"></table></div>
 </div>
-<a id="back" class="bt s" href="../" style="text-align:center;text-decoration:none">← Donatı Hesabım'a dön</a>
-
 <script>
 function dhSha(m){var K=[],H=[],p=2,n=0,i,j,x,y;
  while(n<64){for(j=2;j*j<=p;j++)if(p%j==0)break;if(j*j>p){if(n<8)H[n]=Math.pow(p,.5)*4294967296|0;K[n++]=Math.pow(p,1/3)*4294967296|0}p++}
@@ -95,7 +93,6 @@ function fmt(s){return s} // kodlar tiresiz gösterilir
 
 var LOCK=true; // bilgisayardaki kopyada false
 var $=function(i){return document.getElementById(i)};
-if(!LOCK)$('back').remove();
 var ls;try{ls=window.localStorage;ls.setItem('dhg_t','1')}catch(e){ls=null}
 function get(k){return ls?ls.getItem(k):null}function set(k,v){if(ls)try{ls.setItem(k,v)}catch(e){}}
 function copy(t,b){var o=b.textContent;function ok(){b.textContent='Kopyalandı ✓';setTimeout(function(){b.textContent=o},1500)}
