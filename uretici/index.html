@@ -45,14 +45,12 @@ tr:last-child td{border-bottom:0}
 <body>
 <header class="hd"><img src="icon-192.png" alt=""><div><h1>Şifre Üretici</h1><p>DonatıHesabım aktivasyon şifreleri</p></div></header>
 
-<!-- Kilit: üretici sadece senin etkinleştirdiğin cihazda çalışır -->
+<!-- Kilit: yönetici şifresiyle bir kez açılır, sonra bu cihaz hatırlar -->
 <div id="lock" class="hide">
-<div class="bx"><label>1. Bu cihazın kodu</label><div class="dc" id="ldev"></div>
-<div class="sm">Bilgisayarındaki şifre üreticide <b>"Üretici uygulaması"</b>nı seç ve bu kodu yaz.</div>
-<button class="bt s" id="lcp">Kopyala</button></div>
-<div class="bx"><label for="lin">2. Çıkan şifreyi gir</label>
-<input id="lin" placeholder="XXXXXXXX" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
-<button class="bt o" id="lbt">Etkinleştir</button><div class="err" id="lerr"></div></div>
+<div class="bx"><label for="lin">Yönetici şifresi</label>
+<input id="lin" type="password" placeholder="Şifreni gir" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="text-transform:none;letter-spacing:1px">
+<button class="bt o" id="lbt">Giriş</button><div class="err" id="lerr"></div>
+<div class="sm" style="text-align:center">Bu cihazda bir kez girmen yeterli.</div></div>
 </div>
 
 <div id="app" class="hide">
@@ -109,10 +107,12 @@ var dev=get('dhg_dev');
 if(!dev||!/^[2-9A-HJ-NP-Z]{8}$/.test(dev)){var u=new Uint8Array(8);crypto.getRandomValues(u);dev='';for(var i=0;i<8;i++)dev+=DHA[u[i]&31];set('dhg_dev',dev)}
 function open_(){$('lock').classList.add('hide');$('app').classList.remove('hide')}
 if(!LOCK||dhClean(get('dhg_lic'))===dhCode(dev,'DHG'))open_();
-else{$('lock').classList.remove('hide');$('ldev').textContent=fmt(dev,4);
- $('lcp').onclick=function(){copy(fmt(dev,4),this)};
- $('lbt').onclick=function(){var v=dhClean($('lin').value);
-  if(v===dhCode(dev,'DHG')){set('dhg_lic',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();open_()}
+else{$('lock').classList.remove('hide');
+ // Yönetici şifresinin kendisi değil, geri çözülemeyen özeti saklanır
+ var PWH='ba9f545e9c4d480564f99d6ea81f8556e77b06813f69201468fc0dcce5328337';
+ function pwHash(p){return dhSha(unescape(encodeURIComponent('DHG-PW|'+p)).split('').map(function(c){return c.charCodeAt(0)})).map(function(x){return (x<16?'0':'')+x.toString(16)}).join('')}
+ $('lbt').onclick=function(){var p=$('lin').value.trim().toLocaleLowerCase('tr-TR');
+  if(pwHash(p)===PWH||pwHash(p.toLowerCase())===PWH){var v=dhCode(dev,'DHG');set('dhg_lic',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();open_()}
   else $('lerr').textContent='Şifre hatalı.'};
  $('lin').onkeydown=function(e){if(e.key==='Enter')$('lbt').click()};
 }
