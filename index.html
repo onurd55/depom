@@ -103,7 +103,7 @@ html.lk body>*:not(#lk){display:none!important}
  27%{transform:translate(var(--dx),var(--dy));animation-timing-function:ease-out}
  30%{transform:translate(var(--dx),calc(var(--dy) - 9px));animation-timing-function:ease-in}
  33%{transform:translate(var(--dx),var(--dy));opacity:1;animation-timing-function:ease-in}
- 42%{transform:translate(var(--dx),var(--dy)) scale(5.4,5.5);opacity:0}
+ 42%{transform:translate(var(--dx),var(--dy)) scale(3.24,3.3);opacity:0}
  42.1%,100%{transform:translate(0,0);opacity:0}
 }
 @keyframes fD{
@@ -112,7 +112,7 @@ html.lk body>*:not(#lk){display:none!important}
  32%{transform:translate(var(--dx),var(--dy));animation-timing-function:ease-out}
  35%{transform:translate(var(--dx),calc(var(--dy) - 7px));animation-timing-function:ease-in}
  38%{transform:translate(var(--dx),var(--dy)) rotate(0);opacity:1;animation-timing-function:ease-in}
- 48%{transform:translate(var(--dx),var(--dy)) rotate(20deg) scale(1.3,9.1);opacity:0}
+ 48%{transform:translate(var(--dx),var(--dy)) rotate(20deg) scale(.78,5.46);opacity:0}
  48.1%,100%{transform:translate(0,0);opacity:0}
 }
 @keyframes fT{0%,28%{opacity:0;transform:scale(.55)}38%{opacity:1;transform:scale(1.04)}42%,80%{opacity:1;transform:scale(1)}88%,100%{opacity:0;transform:scale(.9)}}
@@ -253,9 +253,9 @@ function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
 </div>
 
 <div class="sm" style="text-align:center;margin-top:16px">Sonuçlar bilgilendirme amaçlıdır. Statik proje ve ilgili yönetmelikler esastır; uygulama sorumluluk kabul etmez.</div>
-<svg class="sig" id="sig" viewBox="0 0 240 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hazırlayan Onur Dayı">
+<svg class="sig" id="sig" viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hazırlayan Onur Dayı">
  <text class="hz" x="120" y="14" text-anchor="middle">Hazırlayan</text>
- <g transform="translate(120 152)">
+ <g transform="translate(120 94) scale(.6)">
   <g class="tile"><rect x="-62" y="-62" width="124" height="124" rx="28" fill="#1f2937"/></g>
   <g class="ring" fill="none" stroke-width="13">
    <path d="M12.05,-33.11A27,37 0 0 0 -12.05,33.11" stroke="#f8fafc"/>
@@ -274,7 +274,7 @@ function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
 // Alt imza: harfleri ölçüp ortalı dizer; O ve D'nin kopyaları Φ'nin yerine düşer.
 // Lisans ekranı açıkken sayfa gizli olduğundan ölçüm yapılamaz; kilit açılınca tekrar denenir.
 (function(){
- var NAME='ONUR DAYI',CX=120,Y=34,PY=152,GAP=1,ns='http://www.w3.org/2000/svg',row=document.getElementById('sgr');
+ var NAME='ONUR DAYI',CX=120,Y=34,PY=94,GAP=1,ns='http://www.w3.org/2000/svg',row=document.getElementById('sgr');
  function mk(ch){var t=document.createElementNS(ns,'text');t.setAttribute('class','lt1');t.textContent=ch;return t}
  function build(){
   var ws=NAME.split('').map(function(ch){if(ch===' ')return 5;var t=mk(ch);row.appendChild(t);var w=t.getComputedTextLength();row.removeChild(t);return w});
