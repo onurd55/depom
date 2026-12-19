@@ -86,9 +86,9 @@ html.lk body>*:not(#lk){display:none!important}
 #lk .bt.g{background:#16a34a}#lk .bt.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
 #lk input{text-align:center;font:600 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
 /* Alt imza animasyonu: ONUR DAYI'daki O ve D yerinde kalır, kopyaları düşüp Φ logosuna dönüşür, döngü halinde tekrar eder */
-.sig{display:block;width:100%;max-width:240px;margin:14px auto 0;overflow:visible}
+.sig{display:block;width:100%;max-width:240px;margin:4px auto 0;overflow:visible}
 .sig text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;fill:var(--ok)}
-.sig .hz{font-size:12px;font-weight:600}
+.sig .hz{font-size:9px;font-weight:600}
 .sig .lt1{font-size:16px;font-weight:700}
 .sig .cO text{fill:#f8fafc;stroke:#000;stroke-width:1;paint-order:stroke}
 :root[data-theme="dark"] .sig .cO text,:root[data-theme="dark"] .sig .cD text{stroke:none}
@@ -252,10 +252,10 @@ function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
 <div class="sm">Kenetlenme boyu (TS 500 madde 9.1): lb = 0,12·(fyd/fctd)·Φ ≥ 20Φ. Bindirme boyu (TS 500 madde 9.2.5): α·lb. α, aynı kesitte eklenen donatı oranına göre değişir; en güvenli taraf için varsayılan en büyük değerdir. Sonuçlar 5 cm'ye yukarı yuvarlanır. Deprem bölgesi detayları için TBDY ayrıca kontrol edilmelidir.</div>
 </div>
 
-<div class="sm" style="text-align:center;margin-top:16px">Sonuçlar bilgilendirme amaçlıdır. Statik proje ve ilgili yönetmelikler esastır; uygulama sorumluluk kabul etmez.</div>
-<svg class="sig" id="sig" viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hazırlayan Onur Dayı">
- <text class="hz" x="120" y="14" text-anchor="middle">Hazırlayan</text>
- <g transform="translate(120 94) scale(.6)">
+<div class="sm" style="text-align:center;margin-top:10px;font-size:9px;line-height:1.35">Sonuçlar bilgilendirme amaçlıdır. Statik proje ve ilgili yönetmelikler esastır; uygulama sorumluluk kabul etmez.</div>
+<svg class="sig" id="sig" viewBox="0 0 240 133" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hazırlayan Onur Dayı">
+ <text class="hz" x="120" y="11" text-anchor="middle">Hazırlayan</text>
+ <g transform="translate(120 87) scale(.6)">
   <g class="tile"><rect x="-62" y="-62" width="124" height="124" rx="28" fill="#1f2937"/></g>
   <g class="ring" fill="none" stroke-width="13">
    <path d="M12.05,-33.11A27,37 0 0 0 -12.05,33.11" stroke="#f8fafc"/>
@@ -274,7 +274,7 @@ function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
 // Alt imza: harfleri ölçüp ortalı dizer; O ve D'nin kopyaları Φ'nin yerine düşer.
 // Lisans ekranı açıkken sayfa gizli olduğundan ölçüm yapılamaz; kilit açılınca tekrar denenir.
 (function(){
- var NAME='ONUR DAYI',CX=120,Y=34,PY=94,GAP=1,ns='http://www.w3.org/2000/svg',row=document.getElementById('sgr');
+ var NAME='ONUR DAYI',CX=120,Y=27,PY=87,GAP=1,ns='http://www.w3.org/2000/svg',row=document.getElementById('sgr');
  function mk(ch){var t=document.createElementNS(ns,'text');t.setAttribute('class','lt1');t.textContent=ch;return t}
  function build(){
   var ws=NAME.split('').map(function(ch){if(ch===' ')return 5;var t=mk(ch);row.appendChild(t);var w=t.getComputedTextLength();row.removeChild(t);return w});
