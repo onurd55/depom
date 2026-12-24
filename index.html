@@ -679,9 +679,15 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preven
  }
  window.pntSor=sor;
  // Ajanda aynı işçi listesini kullanır; oradan eklenen işçi Puantaj'a da kaydedilir
- window.pntListe=oku;window.pntPencere=pencere;
+ // Hiç kayıt yokken Puantaj'daki örnek satır (Ahmet) ajandada da görünür
+ var ornekler=function(){return oku().length?[]:Array.prototype.filter.call(list.children,function(r){return r.querySelector('.ad').value.trim()})};
+ window.pntListe=function(){var a=oku();return a.length?a:ornekler().map(function(r){return {id:r.pid,ad:r.querySelector('.ad').value.trim()}})};
+ // Örnek işçi ajandada kullanılınca kalıcı olur
+ window.pntTut=function(){ornekler().forEach(function(r){r.kaydet()})};
+ window.pntPencere=pencere;
  window.pntSil=function(id){Array.prototype.slice.call(list.children).forEach(function(r){if(r.pid===id)r.sil()})};
  window.pntEkle=function(ad){
+  pntTut();
   var k={id:Date.now()+'-'+(say++),ad:ad,yv:String(YV),gn:'',ms:'',av:''},a=oku();a.push(k);if(!yaz(a))return;
   // Hiç kayıt yokken duran örnek satır yerini gerçek işçiye bırakır
   if(a.length===1){list.innerHTML='';ac=null}
@@ -758,7 +764,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preven
  var iki=function(x){return (x<10?'0':'')+x},an=function(d){return d.getFullYear()+'-'+iki(d.getMonth()+1)+'-'+iki(d.getDate())};
  var kay=function(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)},gad=function(){return gun.getDate()+' '+AY[gun.getMonth()]};
  var calis=function(x){return x.g||x.m};
- function kaydet(){var a=oku();a[an(gun)]=tas;if(!koy(a))return false;dok=false;durum();hafta();return true}
+ function kaydet(){pntTut();var a=oku();a[an(gun)]=tas;if(!koy(a))return false;dok=false;durum();hafta();return true}
  function durum(){
   var ki=Object.keys(tas).filter(function(i){return calis(tas[i])}).length,va=Object.keys(tas).some(function(i){return !tas[i].sil}),b=$('ak');
   // Toplam yevmiye: günler + mesai saati / 6 (Puantaj'daki kuralla aynı)
@@ -784,6 +790,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preven
  // Silme hemen yazılır; ekrandaki öbür kaydedilmemiş değişiklikler taslakta kalır
  function sil(id,ad,listede){
   var gunden=function(){
+   pntTut();
    var a=oku(),k=an(gun),g=a[k]||(a[k]={});
    if(listede)g[id]=tas[id]={ad:ad,sil:1};else{delete g[id];delete tas[id]}
    koy(a);ciz()};
