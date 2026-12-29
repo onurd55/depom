@@ -196,7 +196,7 @@ html.lk body>*:not(#lk){display:none!important}
 #lk .dc{font:700 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-align:center;margin:4px 0 10px;-webkit-user-select:all;user-select:all}
 #lk .bt{display:block;width:100%;padding:11px;border:0;border-radius:10px;background:#ea580c;color:#fff;font-size:15.5px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:8px}
 #lk .bt.g{background:#16a34a}#lk .bt.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
-#lk input{text-align:center;font:500 16px ui-monospace,Menlo,Consolas,monospace}
+#lk input{text-align:center;font:600 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px}
 /* Alt imza animasyonu: ONUR DAYI'daki O ve D yerinde kalır, kopyaları düşüp Φ logosuna dönüşür, döngü halinde tekrar eder */
 .sig{display:block;width:100%;max-width:240px;margin:4px auto 0;overflow:visible}
 .sig text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;fill:var(--ok)}
@@ -271,6 +271,14 @@ function eMsg(dev){return dhSha(('DH2|'+dev).split('').map(function(c){return c.
 var DHP=[0x0a868e170dbfb9ed54b027cabbb72730a46bc40740f88ff161ac1a34d8bff7e7n,0x2d5871ae36db7ef484b0c7fe8d76255c3c7f8fab89e884f2aff3504592140a12n,1n];
 // Müşteri WhatsApp mesajının tamamını yapıştırsa da 86 haneli şifre içinden bulunur
 function dhTok(s){var m=String(s||'').match(/(?:^|[^A-Za-z0-9_-])([A-Za-z0-9_-]{86})(?![A-Za-z0-9_-])/);return m?m[1]:''}
+// Kısa şifre (K7PM-4XRT) programın içinde kontrol edilir, sunucu gerekmez
+function dhHmac(k,m){var ip=[],op=[];for(var i=0;i<64;i++){var x=k[i]||0;ip.push(x^54);op.push(x^92)}return dhSha(op.concat(dhSha(ip.concat(m))))}
+var DHK=(function(s){var r=[];for(var i=0;i<s.length;i+=2)r.push(parseInt(s.substr(i,2),16));return r})('eb4bc39a8291a7f3586bfdd4e30eff23add1435977261344');
+function dhCode(dev){var h=dhHmac(DHK,('DH1|'+dev).split('').map(function(c){return c.charCodeAt(0)})),s='',a=0,n=0,i=0;
+ while(s.length<8){a=(a<<8)|h[i++];n+=8;while(n>=5&&s.length<8){n-=5;s+=DHA[(a>>>n)&31]}a&=(1<<n)-1}return s}
+function dhKisa(s){s=String(s||'').toUpperCase();var m=s.match(/(?:^|[^0-9A-Z])([2-9A-HJ-NP-Z]{4})\s*[-–—]\s*([2-9A-HJ-NP-Z]{4})(?![0-9A-Z])/);if(m)return m[1]+m[2];s=s.replace(/[^0-9A-Z]/g,'');return s.length===8?s:''}
+// Daha önce uzun şifreyle açılmış cihazlar da açık kalır
+function dhLis(dev,t){return dhKisa(t)===dhCode(dev)||dhOk(dev,t)}
 function dhOk(dev,t){t=dhTok(t);if(!t)return false;try{
  var b=atob(t.replace(/-/g,'+').replace(/_/g,'/')+'==').split('').map(function(c){return c.charCodeAt(0)});
  var r=eNum(b.slice(0,32)),s=eNum(b.slice(32));if(r<=0n||r>=EN||s<=0n||s>=EN)return false;
@@ -280,7 +288,7 @@ function dhOk(dev,t){t=dhTok(t);if(!t)return false;try{
  var ls;try{ls=window.localStorage;ls.setItem('dh_t','1')}catch(e){ls=null}
  var dev=ls&&ls.getItem('dh_dev');
  if(!dev||!/^[2-9A-HJ-NP-Z]{8}$/.test(dev)){var u=new Uint8Array(8);(window.crypto||window.msCrypto).getRandomValues(u);dev='';for(var i=0;i<8;i++)dev+=DHA[u[i]&31];if(ls)ls.setItem('dh_dev',dev)}
- if(ls&&dhOk(dev,ls.getItem('dh_lic')))return;
+ if(ls&&dhLis(dev,ls.getItem('dh_lic')))return;
  document.documentElement.classList.add('lk');
  var dv=dev;
  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
@@ -290,16 +298,17 @@ function dhOk(dev,t){t=dhTok(t);if(!t)return false;try{
   +(ios?'<div class="res no" style="font-size:13px;font-weight:500;text-align:left">iPhone\'da önce <b>Paylaş → Ana Ekrana Ekle</b> yapın, uygulamayı ana ekrandaki simgeden açın ve kodu oradan gönderin. Safari\'de etkinleştirilen kod ana ekranda geçmez.</div>':'')
   +'<div class="bx"><label>1. Cihaz kodunuzu satıcıya gönderin</label><div class="dc">'+dv+'</div>'
   +'<button class="bt g" id="lkw">WhatsApp ile gönder</button><button class="bt s" id="lkc">Kopyala</button></div>'
-  +'<div class="bx"><label for="lki">2. Size gönderilen şifreyi (mesajın tamamı olur) kopyalayıp yapıştırın</label>'
-  +'<input id="lki" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Şifreyi buraya yapıştırın">'
+  +'<div class="bx"><label for="lki">2. Size verilen aktivasyon şifresini girin</label>'
+  +'<input id="lki" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX">'
   +'<button class="bt" id="lkb">Etkinleştir</button><div class="sm no" id="lke" style="display:none;text-align:center">Şifre hatalı veya eksik. Bu cihaz için gönderilen mesajın tamamını yapıştırın.</div></div>';
  document.body.insertBefore(d,document.body.firstChild);
  document.getElementById('lkw').onclick=function(){location.href='https://wa.me/?text='+encodeURIComponent('DonatıHesabım cihaz kodum: '+dv)};
  document.getElementById('lkc').onclick=function(){var b=this;function ok(){b.textContent='Kopyalandı ✓';setTimeout(function(){b.textContent='Kopyala'},1500)}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(dv).then(ok,function(){});else{var t=document.createElement('textarea');t.value=dv;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}};
- document.getElementById('lkb').onclick=function(){var v=dhTok(document.getElementById('lki').value);
-  if(dhOk(dev,v)){if(ls)ls.setItem('dh_lic',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();d.remove();document.documentElement.classList.remove('lk');window.scrollTo(0,0)}
-  else document.getElementById('lke').style.display='block'};
+ var hata=function(t){var e=document.getElementById('lke');e.textContent=t;e.style.display=t?'block':'none'},YAN='Şifre hatalı. Bu cihaza verilen şifreyi girin.';
+ var ac=function(v){if(ls)ls.setItem('dh_lic',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();d.remove();document.documentElement.classList.remove('lk');window.scrollTo(0,0)};
+ document.getElementById('lkb').onclick=function(){var g=document.getElementById('lki').value,v=dhTok(g)||dhKisa(g);
+  if(v&&dhLis(dev,v))ac(v);else hata(YAN)};
  document.getElementById('lki').onkeydown=function(e){if(e.key==='Enter')document.getElementById('lkb').click()};
 })();
 </script>
