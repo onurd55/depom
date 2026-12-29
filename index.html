@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>DonatıHesabım</title>
-<meta name="claude:search" content="Şantiye için donatı hesap uygulaması: eşdeğer donatı, kolon etriye aralığı, kiriş donatı yerleşimi, bindirme ve kenetlenme boyu, kolon pursantajı ve demir ağırlığı hesapları. Turuncu başlıklı, alt menülü bir telefon uygulaması görünümündedir. En altta Φ logosuna dönüşen hareketli bir imza vardır.">
+<meta name="claude:search" content="Şantiye için donatı hesap uygulaması: eşdeğer donatı, kolon etriye aralığı, kiriş donatı yerleşimi, bindirme ve kenetlenme boyu, kolon pursantajı ve demir ağırlığı hesapları; ayrıca işçi puantajı ve günlük ajanda. Turuncu başlıklı, alt menülü bir telefon uygulaması görünümündedir. En altta Φ logosuna dönüşen hareketli bir imza vardır.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -196,7 +196,7 @@ html.lk body>*:not(#lk){display:none!important}
 #lk .dc{font:700 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-align:center;margin:4px 0 10px;-webkit-user-select:all;user-select:all}
 #lk .bt{display:block;width:100%;padding:11px;border:0;border-radius:10px;background:#ea580c;color:#fff;font-size:15.5px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:8px}
 #lk .bt.g{background:#16a34a}#lk .bt.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
-#lk input{text-align:center;font:600 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+#lk input{text-align:center;font:500 16px ui-monospace,Menlo,Consolas,monospace}
 /* Alt imza animasyonu: ONUR DAYI'daki O ve D yerinde kalır, kopyaları düşüp Φ logosuna dönüşür, döngü halinde tekrar eder */
 .sig{display:block;width:100%;max-width:240px;margin:4px auto 0;overflow:visible}
 .sig text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;fill:var(--ok)}
@@ -251,21 +251,36 @@ function dhSha(m){var K=[],H=[],p=2,n=0,i,j,x,y;
    v=[t1+t2|0,A,v[1],v[2],v[3]+t1|0,E,v[5],v[6]]}
   for(j=0;j<8;j++)h[j]=h[j]+v[j]|0}
  var r=[];for(j=0;j<8;j++)r.push(h[j]>>>24&255,h[j]>>>16&255,h[j]>>>8&255,h[j]&255);return r}
-function dhHmac(k,m){var ip=[],op=[];for(var i=0;i<64;i++){var x=k[i]||0;ip.push(x^54);op.push(x^92)}return dhSha(op.concat(dhSha(ip.concat(m))))}
 var DHA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-var DHK=(function(s){var r=[];for(var i=0;i<s.length;i+=2)r.push(parseInt(s.substr(i,2),16));return r})('eb4bc39a8291a7f3586bfdd4e30eff23add1435977261344');
-function dhCode(dev){var h=dhHmac(DHK,('DH1|'+dev).split('').map(function(c){return c.charCodeAt(0)})),s='',a=0,n=0,i=0;
- while(s.length<8){a=(a<<8)|h[i++];n+=8;while(n>=5&&s.length<8){n-=5;s+=DHA[(a>>>n)&31]}a&=(1<<n)-1}return s}
-function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
-// Gizli yönetici girişi: logoya (üst şerit veya kilit ekranı) 2,5 sn içinde 5 kez dokununca şifre üretici açılır
-(function(){var n=0,t=0;document.addEventListener('click',function(e){
- var g=e.target;if(!g||!g.matches||!g.matches('.hd .logo,#lk .lg'))return;
- var now=Date.now();n=(now-t<2500)?n+1:1;t=now;if(n>=5){n=0;location.href='uretici/'}})})();
+// P-256 imza (ECDSA, SHA-256). Programda yalnızca kontrol (açık) anahtarı bulunur; bununla şifre üretilemez.
+var EP=2n**256n-2n**224n+2n**192n+2n**96n-1n,EN=0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n,
+ EG=[0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n,0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n,1n];
+function eM(a,m){a%=m;return a<0n?a+m:a}
+function eInv(a,m){var x=eM(a,m),y=m,u=1n,v=0n,q,t;while(x){q=y/x;t=y-q*x;y=x;x=t;t=v-q*u;v=u;u=t}return eM(v,m)}
+function eAdd(P,Q){if(!P[2])return Q;if(!Q[2])return P;
+ var a=eM(P[2]*P[2],EP),b=eM(Q[2]*Q[2],EP),u=eM(P[0]*b,EP),s=eM(P[1]*b*Q[2],EP),h=eM(Q[0]*a-u,EP),r=eM(Q[1]*a*P[2]-s,EP);
+ if(!h)return r?[1n,1n,0n]:eDbl(P);
+ var h2=eM(h*h,EP),h3=eM(h2*h,EP),w=eM(u*h2,EP),x=eM(r*r-h3-2n*w,EP);return [x,eM(r*(w-x)-s*h3,EP),eM(h*P[2]*Q[2],EP)]}
+function eDbl(P){if(!P[2]||!P[1])return [1n,1n,0n];
+ var z=eM(P[2]*P[2],EP),y=eM(P[1]*P[1],EP),s=eM(4n*P[0]*y,EP),m=eM(3n*(P[0]-z)*(P[0]+z),EP),x=eM(m*m-2n*s,EP);
+ return [x,eM(m*(s-x)-8n*y*y,EP),eM(2n*P[1]*P[2],EP)]}
+function eMul(k,P){var R=[1n,1n,0n];while(k){if(k&1n)R=eAdd(R,P);P=eDbl(P);k>>=1n}return R}
+function eX(P){var i=eInv(P[2],EP);return eM(P[0]*i*i,EP)}
+function eNum(b){return b.reduce(function(a,x){return a<<8n|BigInt(x)},0n)}
+function eMsg(dev){return dhSha(('DH2|'+dev).split('').map(function(c){return c.charCodeAt(0)}))}
+var DHP=[0x0a868e170dbfb9ed54b027cabbb72730a46bc40740f88ff161ac1a34d8bff7e7n,0x2d5871ae36db7ef484b0c7fe8d76255c3c7f8fab89e884f2aff3504592140a12n,1n];
+// Müşteri WhatsApp mesajının tamamını yapıştırsa da 86 haneli şifre içinden bulunur
+function dhTok(s){var m=String(s||'').match(/(?:^|[^A-Za-z0-9_-])([A-Za-z0-9_-]{86})(?![A-Za-z0-9_-])/);return m?m[1]:''}
+function dhOk(dev,t){t=dhTok(t);if(!t)return false;try{
+ var b=atob(t.replace(/-/g,'+').replace(/_/g,'/')+'==').split('').map(function(c){return c.charCodeAt(0)});
+ var r=eNum(b.slice(0,32)),s=eNum(b.slice(32));if(r<=0n||r>=EN||s<=0n||s>=EN)return false;
+ var w=eInv(s,EN),R=eAdd(eMul(eM(eNum(eMsg(dev))*w,EN),EG),eMul(eM(r*w,EN),DHP));
+ return !!R[2]&&eM(eX(R),EN)===r}catch(e){return false}}
 (function(){
  var ls;try{ls=window.localStorage;ls.setItem('dh_t','1')}catch(e){ls=null}
  var dev=ls&&ls.getItem('dh_dev');
  if(!dev||!/^[2-9A-HJ-NP-Z]{8}$/.test(dev)){var u=new Uint8Array(8);(window.crypto||window.msCrypto).getRandomValues(u);dev='';for(var i=0;i<8;i++)dev+=DHA[u[i]&31];if(ls)ls.setItem('dh_dev',dev)}
- if(ls&&dhClean(ls.getItem('dh_lic'))===dhCode(dev))return;
+ if(ls&&dhOk(dev,ls.getItem('dh_lic')))return;
  document.documentElement.classList.add('lk');
  var dv=dev;
  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
@@ -275,15 +290,15 @@ function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
   +(ios?'<div class="res no" style="font-size:13px;font-weight:500;text-align:left">iPhone\'da önce <b>Paylaş → Ana Ekrana Ekle</b> yapın, uygulamayı ana ekrandaki simgeden açın ve kodu oradan gönderin. Safari\'de etkinleştirilen kod ana ekranda geçmez.</div>':'')
   +'<div class="bx"><label>1. Cihaz kodunuzu satıcıya gönderin</label><div class="dc">'+dv+'</div>'
   +'<button class="bt g" id="lkw">WhatsApp ile gönder</button><button class="bt s" id="lkc">Kopyala</button></div>'
-  +'<div class="bx"><label for="lki">2. Size verilen aktivasyon şifresini girin</label>'
-  +'<input id="lki" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX" maxlength="10">'
-  +'<button class="bt" id="lkb">Etkinleştir</button><div class="sm no" id="lke" style="display:none;text-align:center">Şifre hatalı. Bu cihaza verilen şifreyi girin.</div></div>';
+  +'<div class="bx"><label for="lki">2. Size gönderilen şifreyi (mesajın tamamı olur) kopyalayıp yapıştırın</label>'
+  +'<input id="lki" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Şifreyi buraya yapıştırın">'
+  +'<button class="bt" id="lkb">Etkinleştir</button><div class="sm no" id="lke" style="display:none;text-align:center">Şifre hatalı veya eksik. Bu cihaz için gönderilen mesajın tamamını yapıştırın.</div></div>';
  document.body.insertBefore(d,document.body.firstChild);
  document.getElementById('lkw').onclick=function(){location.href='https://wa.me/?text='+encodeURIComponent('DonatıHesabım cihaz kodum: '+dv)};
  document.getElementById('lkc').onclick=function(){var b=this;function ok(){b.textContent='Kopyalandı ✓';setTimeout(function(){b.textContent='Kopyala'},1500)}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(dv).then(ok,function(){});else{var t=document.createElement('textarea');t.value=dv;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}};
- document.getElementById('lkb').onclick=function(){var v=dhClean(document.getElementById('lki').value);
-  if(v===dhCode(dev)){if(ls)ls.setItem('dh_lic',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();d.remove();document.documentElement.classList.remove('lk');window.scrollTo(0,0)}
+ document.getElementById('lkb').onclick=function(){var v=dhTok(document.getElementById('lki').value);
+  if(dhOk(dev,v)){if(ls)ls.setItem('dh_lic',v);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();d.remove();document.documentElement.classList.remove('lk');window.scrollTo(0,0)}
   else document.getElementById('lke').style.display='block'};
  document.getElementById('lki').onkeydown=function(e){if(e.key==='Enter')document.getElementById('lkb').click()};
 })();
@@ -359,9 +374,10 @@ function dhClean(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
 <div><label>Çelik sınıfı</label><select id="cs"></select></div></div>
 <div class="row"><div><label>Çap</label><select id="ld" class="dia"></select></div>
 <div><label>Bindirme katsayısı α</label><select id="al"></select></div></div>
+<label for="kp">Donatı konumu</label><select id="kp"><option value="1">Alt donatı veya kolon (düşey)</option><option value="1.4">Üst donatı (boy × 1,4)</option></select>
 <div class="res" id="r4"></div><div class="sm" id="s4"></div>
 </div>
-<div class="sm">Kenetlenme boyu (TS 500 madde 9.1): lb = 0,12·(fyd/fctd)·Φ ≥ 20Φ. Bindirme boyu (TS 500 madde 9.2.5): α·lb. α, aynı kesitte eklenen donatı oranına göre değişir; en güvenli taraf için varsayılan en büyük değerdir. Sonuçlar 5 cm'ye yukarı yuvarlanır. Deprem bölgesi detayları için TBDY ayrıca kontrol edilmelidir.</div>
+<div class="sm">Kenetlenme boyu (TS 500 madde 9.1): lb = 0,12·(fyd/fctd)·Φ ≥ 20Φ. Üst donatıda (beton dökülürken kesitin üst yarısında ve üst yüze 30 cm'den yakın kalan yatay çubuklar) lb 1,4 ile çarpılır. Bindirme boyu (TS 500 madde 9.2.5): α·lb. α, aynı kesitte eklenen donatı oranına göre değişir; en güvenli taraf için varsayılan en büyük değerdir. Sonuçlar 5 cm'ye yukarı yuvarlanır. Deprem bölgesi detayları için TBDY ayrıca kontrol edilmelidir.</div>
 </div>
 
 <div id="p8" class="hide">
@@ -535,10 +551,11 @@ function c3(){
 function c4(){
  var d=+$('ld').value,fck=CC[$('cc').value],fyk=CS[$('cs').value],al=+$('al').value;
  var fctd=0.35*Math.sqrt(fck)/1.5,fyd=fyk/1.15;
- var lb=Math.max(0.12*fyd/fctd*d,20*d),lb1=al*lb;
+ // TS 500 9.1.2: üst donatıda (Konum I) kenetlenme boyu 1,4 ile çarpılır
+ var kp=+$('kp').value,lb=Math.max(0.12*fyd/fctd*d,20*d)*kp,lb1=al*lb;
  var r5=function(mm){return Math.ceil(mm/50-1e-9)*5};
  $('r4').innerHTML='<div class="duo"><div><span class="bl">Bindirme</span><span class="bn">'+r5(lb1)+' cm</span></div><div><span class="bl">Kenetlenme</span><span class="bn">'+r5(lb)+' cm</span></div></div>';
- $('s4').textContent='fyd='+F(fyd,1)+' MPa, fctd='+F(fctd,2)+' MPa, lb='+F(lb/10,1)+' cm, α·lb='+F(lb1/10,1)+' cm';
+ $('s4').textContent='fyd='+F(fyd,1)+' MPa, fctd='+F(fctd,2)+' MPa, lb='+F(lb/10,1)+' cm'+(kp>1?' (üst donatı, 1,4 dahil)':'')+', α·lb='+F(lb1/10,1)+' cm';
 }
 function c5(){
  var d=+$('kd').value,s=+$('ks').value,dn=+$('kn').value;
